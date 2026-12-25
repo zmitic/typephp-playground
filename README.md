@@ -14,6 +14,7 @@ Good places to start:
 - [`src/Controller/Admin/PostCrudController.tphp`](src/Controller/Admin/PostCrudController.tphp): EasyAdmin with typed fields
 - [`src/ValueResolver/RepositoryCriteriaResolver.tphp`](src/ValueResolver/RepositoryCriteriaResolver.tphp): a filter form that fills a typed object
 - [`src/Entity/Post.tphp`](src/Entity/Post.tphp): an entity with types such as `non-empty-string` in the code, not in docblocks
+- [`src/DTO/BlogStats.tphp`](src/DTO/BlogStats.tphp): values that are only loaded when the template uses them, with [`strictify/lazy`](https://github.com/strictify/lazy)
 
 ## Psalm
 
