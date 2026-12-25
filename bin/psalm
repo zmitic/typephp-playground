@@ -59,7 +59,7 @@ require 'vendor/autoload.php';
 exec('rm -rf ' . BUILD_DIR);
 $sourceMaps = compile();
 
-exec('vendor/bin/psalm --no-diff --no-progress --output-format=json', $psalmOutput, $exitCode);
+exec('vendor/bin/psalm --no-diff --no-progress --shepherd --output-format=json', $psalmOutput, $exitCode);
 $issues = json_decode(implode("\n", $psalmOutput), true);
 if (!is_array($issues)) {
     echo implode("\n", $psalmOutput), "\n";

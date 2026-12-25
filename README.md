@@ -1,5 +1,9 @@
 # TypePHP playground
 
+[![Psalm](https://github.com/zmitic/typephp-playground/actions/workflows/psalm.yaml/badge.svg)](https://github.com/zmitic/typephp-playground/actions/workflows/psalm.yaml)
+[![Type coverage](https://shepherd.dev/github/zmitic/typephp-playground/coverage.svg)](https://shepherd.dev/github/zmitic/typephp-playground)
+[![Psalm level](https://shepherd.dev/github/zmitic/typephp-playground/level.svg)](https://shepherd.dev/github/zmitic/typephp-playground)
+
 A small but real Symfony 8.2 blog written in [TypePHP](https://typephp.dev/lang/) (`.tphp`) and checked with a very strict
 [Psalm](https://psalm.dev) setup. It shows how TypePHP works with Doctrine, forms, Twig, EasyAdmin and other packages.
 
