@@ -2,7 +2,7 @@
     "name": "zeljko/typephp-playground",
     "type": "project",
     "license": "MIT",
-    "description": "A small Symfony blog written in TypePHP and checked with a very strict Psalm setup",
+    "description": "A playground for trying out TypePHP in a Symfony app, checked with a very strict Psalm setup",
     "minimum-stability": "stable",
     "prefer-stable": true,
     "require": {
