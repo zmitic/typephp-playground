@@ -11,7 +11,9 @@ use Symfony\Component\Form\FormFactoryInterface;
 use App\RepositoryCriteria\RepositoryCriteriaInterface;
 use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
 use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
+use function count;
 use function is_subclass_of;
+use function array_intersect_key;
 
 final readonly class RepositoryCriteriaResolver implements ValueResolverInterface
 {
@@ -41,7 +43,7 @@ final readonly class RepositoryCriteriaResolver implements ValueResolverInterfac
     private function createFromForm(Request $request, class-string<RepositoryCriteriaInterface> $criteriaClass, class-string<FormTypeInterface> $formType): RepositoryCriteriaInterface
     {
         $defaults = new $criteriaClass();
-        $formBuilder = $this->formFactory->createNamedBuilder('filter', $formType, $defaults, options: [
+        $formBuilder = $this->formFactory->createNamedBuilder('', $formType, $defaults, options: [
             'method' => 'GET',
             'block_name' => null,
             'csrf_protection' => false,
@@ -54,9 +56,10 @@ final readonly class RepositoryCriteriaResolver implements ValueResolverInterfac
 
         $form = $formBuilder->getForm();
 
-        $name = $form->getName();
-        if ($request->query->has($name)) {
-            $form->submit($request->query->all($name), clearMissing: false);
+        // only the fields of the form: the query also has others, such as `page`
+        $submittedData = array_intersect_key($request->query->all(), $form->all());
+        if (count($submittedData) > 0) {
+            $form->submit($submittedData, clearMissing: false);
         }
 
         $request->attributes->set('_filter_form', $form->createView());
