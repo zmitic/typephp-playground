@@ -10,10 +10,12 @@ use App\Repository\PostRepository;
  */
 final class PostCriteria implements RepositoryCriteriaInterface
 {
+    type TPostSort = 'published_at:desc'|'published_at:asc'|'title:asc';
+
     public function __construct(
         public non-empty-string|null $search = null,
         public Category|non-empty-string|null $category = null,
-        public 'published_at:desc'|'published_at:asc'|'title:asc'|null $sortBy = 'published_at:desc',
+        public TPostSort|null $sortBy = 'published_at:desc',
         public bool $onlyVisible = false,
     ) {}
 }

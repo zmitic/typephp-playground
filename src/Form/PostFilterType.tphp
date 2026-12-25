@@ -10,6 +10,8 @@ use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\SearchType;
 
+import type TPostSort from PostCriteria;
+
 /**
  * @see \App\Controller\BlogController::index()
  */
@@ -30,11 +32,16 @@ final class PostFilterType extends AbstractType<PostCriteria>
         $builder->add('sortBy', ChoiceType::class, [
             'label' => 'Sort by',
             'placeholder' => false,
-            'choices' => [
-                'Newest' => 'published_at:desc',
-                'Oldest' => 'published_at:asc',
-                'Title' => 'title:asc',
-            ],
+            'choices' => $this->getSortChoices(),
         ]);
+    }
+
+    private function getSortChoices(): array<non-empty-string, TPostSort>
+    {
+        return [
+            'Newest' => 'published_at:desc',
+            'Oldest' => 'published_at:asc',
+            'Title' => 'title:asc',
+        ];
     }
 }
