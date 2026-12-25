@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Entity;
+
+use Stringable;
+use Symfony\Component\Uid\Uuid;
+
+/**
+ * @see ../../config/doctrine/Category.orm.xml
+ */
+final class Category implements Stringable
+{
+    use IdTrait;
+
+    public function __construct(
+        public non-empty-string $name,
+    ) {
+        $this->id = Uuid::v7();
+    }
+
+    #[\Override]
+    public function __toString(): non-empty-string
+    {
+        return $this->name;
+    }
+}

@@ -1,0 +1,19 @@
+<?php
+
+namespace App\DTO;
+
+use App\Entity\Comment;
+use Strictify\Lazy\LazyInt;
+use Strictify\Lazy\LazyList;
+
+/**
+ * Sidebar numbers. Each one runs its query only when a template reads it.
+ */
+final readonly class BlogStats
+{
+    public function __construct(
+        public LazyInt<int> $nrOfPosts,
+        public LazyInt<int> $nrOfComments,
+        public LazyList<Comment> $latestComments,
+    ) {}
+}

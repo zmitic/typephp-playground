@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping
+                                      https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="App\Entity\Post" repository-class="App\Repository\PostRepository">
+        <indexes>
+            <index fields="status,publishedAt"/>
+            <!-- trigram index for fuzzy search; Doctrine ignores the flag, so its migration sets "USING GIN" by hand -->
+            <index fields="title" flags="fulltext"/>
+        </indexes>
+        <id name="id" type="uuid"/>
+        <field name="status" length="20" enum-type="App\Entity\PostStatusEnum"/>
+        <field name="publishedAt" nullable="true"/>
+        <field name="title" length="200"/>
+        <field name="content" type="text"/>
+        <many-to-one field="category" target-entity="App\Entity\Category">
+            <join-column name="category_id" nullable="false"/>
+        </many-to-one>
+    </entity>
+</doctrine-mapping>

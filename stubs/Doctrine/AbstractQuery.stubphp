@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Doctrine\ORM;
+
+/**
+ * @template T = mixed
+ */
+abstract class AbstractQuery
+{
+    /**
+     * @psalm-param string|AbstractQuery::HYDRATE_*|null $hydrationMode
+     *
+     * @return (
+     *    $hydrationMode is self::HYDRATE_OBJECT|null
+     *    ? list<T>
+     *    : mixed
+     * )
+     */
+    public function getResult($hydrationMode = self::HYDRATE_OBJECT)
+    {
+    }
+
+    /**
+     * @psalm-param string|AbstractQuery::HYDRATE_*|null $hydrationMode
+     *
+     * @return (
+     *    $hydrationMode is self::HYDRATE_OBJECT|null
+     *    ? null|T
+     *    : mixed
+     * )
+     */
+    public function getOneOrNullResult(string|int|null $hydrationMode = null)
+    {}
+
+    /**
+     * @psalm-param string|AbstractQuery::HYDRATE_*|null $hydrationMode
+     *
+     * @return (
+     *    $hydrationMode is self::HYDRATE_OBJECT|null
+     *    ? T
+     *    : mixed
+     * )
+     */
+    public function getSingleResult(string|int|null $hydrationMode = null)
+    {}
+}

@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Twig;
+
+use Webmozart\Assert\Assert;
+use Twig\Attribute\AsTwigFilter;
+use function max;
+use function ceil;
+use function count;
+use function preg_split;
+
+type TReadingTime = array{
+    nr_of_words: non-negative-int,
+    minutes: positive-int,
+};
+
+final readonly class ReadingTimeExtension
+{
+    #[AsTwigFilter('reading_time')]
+    public function getReadingTime(non-empty-string $text): TReadingTime
+    {
+        $words = $this->splitIntoWords($text);
+        $nrOfWords = count($words);
+
+        return [
+            'nr_of_words' => $nrOfWords,
+            'minutes' => max(1, (int) ceil($nrOfWords / 200)),
+        ];
+    }
+
+    private function splitIntoWords(non-empty-string $text): list<non-empty-string>
+    {
+        $words = preg_split('/\s+/u', $text, flags: PREG_SPLIT_NO_EMPTY);
+        if (false === $words) {
+            return [];
+        }
+        Assert::allStringNotEmpty($words);
+
+        return $words;
+    }
+}

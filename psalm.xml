@@ -1,0 +1,90 @@
+<?xml version="1.0"?>
+<!-- The last group of attributes below are extra checks that Psalm leaves off by default, even at errorLevel 1 -->
+<psalm
+    errorLevel="1"
+    findUnusedCode="true"
+    findUnusedVariablesAndParams="true"
+    findUnusedPsalmSuppress="true"
+    findUnusedIssueHandlerSuppression="true"
+    loadLibraryPlugins="false"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns="https://getpsalm.org/schema/config"
+    xsi:schemaLocation="https://getpsalm.org/schema/config vendor/vimeo/psalm/config.xsd"
+
+    disableVarParsing="true"
+    ensureArrayStringOffsetsExist="true"
+    ensureArrayIntOffsetsExist="true"
+    ensureStringOffsetsExist="true"
+    strictNullableComparison="true"
+    reportMissingIterableValueType="true"
+>
+    <projectFiles>
+        <!-- compiled from src/ by bin/psalm, because Psalm can't read .tphp -->
+        <directory name="var/psalm/src"/>
+        <ignoreFiles>
+            <directory name="vendor"/>
+            <directory name="var/psalm/src/Migrations"/>
+        </ignoreFiles>
+    </projectFiles>
+
+    <!-- make Doctrine's QueryBuilder and Query generic. Library plugins are listed by hand below, because in the Doctrine
+         one that Psalm 7 enables by itself these classes are not generic -->
+    <stubs>
+        <file name="stubs/Doctrine/AbstractQuery.stubphp"/>
+        <file name="stubs/Doctrine/Query.stubphp"/>
+        <file name="stubs/Doctrine/QueryBuilder.stubphp"/>
+        <file name="stubs/Doctrine/EntityRepository.stubphp"/>
+        <file name="stubs/Doctrine/ServiceEntityRepositoryProxy.stubphp"/>
+        <!-- also registered in typephp.php -->
+        <file name="stubs/Symfony/Component/Uid/AbstractUid.stubphp"/>
+    </stubs>
+
+    <!-- Code that is used, but in a way Psalm can't see. Paths are those of the compiled copy.
+
+         @todo psalm/plugin-symfony 5.19 crashes on the container file of Symfony 8.2. Once a newer version can read it, add this to its
+         <pluginClass> below and try to remove the rules marked "until containerXml":
+         <containerXml>var/cache/dev/App_KernelDevDebugContainer.xml</containerXml> -->
+    <issueHandlers>
+        <UnusedClass>
+            <errorLevel type="suppress">
+                <!-- started by Symfony, until containerXml -->
+                <directory name="var/psalm/src/Command"/>
+                <directory name="var/psalm/src/ValueResolver"/>
+                <!-- started by public/index.php and bin/console -->
+                <file name="var/psalm/src/Kernel.php"/>
+                <!-- listed in config/packages/doctrine.yaml -->
+                <directory name="var/psalm/src/DQL"/>
+            </errorLevel>
+        </UnusedClass>
+
+        <PossiblyUnusedMethod>
+            <errorLevel type="suppress">
+                <!-- called by Symfony, until containerXml -->
+                <referencedMethod name="/^app\\[^:]+::__construct$/"/>
+                <!-- called from Twig -->
+                <referencedMethod name="/^app\\entity\\[^:]+::(get|is|has)[^:]*$/"/>
+            </errorLevel>
+        </PossiblyUnusedMethod>
+
+        <!-- read from Twig -->
+        <PossiblyUnusedProperty>
+            <errorLevel type="suppress">
+                <directory name="var/psalm/src/DTO"/>
+            </errorLevel>
+        </PossiblyUnusedProperty>
+
+        <!-- read by Doctrine -->
+        <UnusedProperty>
+            <errorLevel type="suppress">
+                <directory name="var/psalm/src/Entity"/>
+            </errorLevel>
+        </UnusedProperty>
+    </issueHandlers>
+
+    <plugins>
+        <!-- tells Psalm what TreeMapper::map() returns; Valinor doesn't autoload it, so composer.json does -->
+        <pluginClass class="CuyZ\Valinor\QA\Psalm\ValinorPsalmPlugin"/>
+        <pluginClass class="Psalm\SymfonyPsalmPlugin\Plugin"/>
+        <pluginClass class="Webmozart\Assert\PsalmPlugin"/>
+    </plugins>
+</psalm>

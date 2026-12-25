@@ -1,0 +1,60 @@
+{% use 'form_div_layout.html.twig' %}
+
+{%- block form_row -%}
+    <twig:Form:Item {{ ...row_attr }}>
+        {{- form_label(form) -}}
+        {{- form_widget(form) -}}
+        {%- if help is not empty -%}
+            <twig:Form:Description id="{{ id }}_help">{{ help }}</twig:Form:Description>
+        {%- endif -%}
+        {{- form_errors(form) -}}
+    </twig:Form:Item>
+{%- endblock -%}
+
+{%- block form_label -%}
+    {%- if label is not same as(false) -%}
+        <twig:Form:Label for="{{ id }}">{{ label ?? name|humanize }}</twig:Form:Label>
+    {%- endif -%}
+{%- endblock -%}
+
+{%- block form_errors -%}
+    {%- for error in errors -%}
+        <twig:Form:Message>{{ error.message }}</twig:Form:Message>
+    {%- endfor -%}
+{%- endblock -%}
+
+{%- block form_widget_simple -%}
+    {%- set field_type = type ?? 'text' -%}
+    {%- if field_type == 'hidden' -%}
+        {{- parent() -}}
+    {%- else -%}
+        {%- set input_attributes = {
+            id: id,
+            name: full_name,
+            type: field_type,
+            value: value,
+            required: required,
+            disabled: disabled,
+            'aria-invalid': valid ? 'false' : 'true',
+        }|merge(attr) -%}
+        {%- if help is not empty -%}
+            {%- set input_attributes = input_attributes|merge({'aria-describedby': id ~ '_help'}) -%}
+        {%- endif -%}
+        {{- component('Input', input_attributes) -}}
+    {%- endif -%}
+{%- endblock -%}
+
+{%- block textarea_widget -%}
+    <twig:Textarea id="{{ id }}" name="{{ full_name }}" :required="required" :disabled="disabled" aria-invalid="{{ valid ? 'false' : 'true' }}" {{ ...attr }}>{{ value }}</twig:Textarea>
+{%- endblock -%}
+
+{%- block choice_widget_collapsed -%}
+    <twig:NativeSelect id="{{ id }}" name="{{ full_name }}" class="w-full" :required="required" :disabled="disabled" aria-invalid="{{ valid ? 'false' : 'true' }}" {{ ...attr }}>
+        {% if placeholder is not none %}
+            <option value="">{{ placeholder }}</option>
+        {% endif %}
+        {% for choice in choices %}
+            <option value="{{ choice.value }}"{% if choice is selectedchoice(value) %} selected{% endif %}>{{ choice.label }}</option>
+        {% endfor %}
+    </twig:NativeSelect>
+{%- endblock -%}

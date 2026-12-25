@@ -1,0 +1,18 @@
+<?php
+
+namespace App\RepositoryCriteria;
+
+use App\Entity\Post;
+use App\Repository\CommentRepository;
+
+/**
+ * @see CommentRepository
+ */
+final class CommentCriteria implements RepositoryCriteriaInterface
+{
+    public function __construct(
+        public Post|non-empty-string|null $post = null,
+        public 'created_at:asc'|'created_at:desc'|null $sortBy = 'created_at:asc',
+        public bool $onlyVisiblePosts = false,
+    ) {}
+}

@@ -1,0 +1,57 @@
+{# @see ../../src/Controller/BlogController.tphp #}
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <div class="grid gap-6 md:grid-cols-3">
+        <div class="space-y-4 md:col-span-2">
+            {% for post in pager.currentPage %}
+                <twig:Card>
+                    <twig:Card:Header>
+                        <twig:Card:Title>
+                            <a class="hover:underline" href="{{ path('app_blog_show', {id: post.id, slug: post.slug}) }}">{{ post.title }}</a>
+                        </twig:Card:Title>
+                        <twig:Card:Description>{{ include('blog/_meta.html.twig') }}</twig:Card:Description>
+                    </twig:Card:Header>
+                    <twig:Card:Content>{{ post.content|u.truncate(180, '…', false) }}</twig:Card:Content>
+                </twig:Card>
+            {% else %}
+                <twig:Empty class="border">
+                    <twig:Empty:Header>
+                        <twig:Empty:Title>No posts found</twig:Empty:Title>
+                        <twig:Empty:Description>Try another search.</twig:Empty:Description>
+                    </twig:Empty:Header>
+                </twig:Empty>
+            {% endfor %}
+            {{ rekapager(pager, template='pagination/tailwind.html.twig') }}
+        </div>
+        <aside class="space-y-4">
+            <twig:Card>
+                <twig:Card:Content>
+                    {# set by RepositoryCriteriaResolver #}
+                    {% set filter_form = app.request.attributes.get('_filter_form') %}
+                    {{ form_start(filter_form, {action: path('app_blog_index'), attr: {class: 'space-y-4'}}) }}
+                        {{ form_rest(filter_form) }}
+                        <twig:Button type="submit" class="w-full">Filter</twig:Button>
+                    {{ form_end(filter_form) }}
+                </twig:Card:Content>
+            </twig:Card>
+            {# each .value runs its query on first use #}
+            <twig:Card>
+                <twig:Card:Header>
+                    <twig:Card:Title>Latest comments</twig:Card:Title>
+                    <twig:Card:Description>{{ stats.nrOfPosts.value }} posts, {{ stats.nrOfComments.value }} comments</twig:Card:Description>
+                </twig:Card:Header>
+                <twig:Card:Content class="space-y-3">
+                    {% for comment in stats.latestComments.value %}
+                        <p class="text-sm">
+                            <span class="font-medium">{{ comment.author }}</span> on
+                            <a class="underline" href="{{ path('app_blog_show', {id: comment.post.id, slug: comment.post.slug}) }}">{{ comment.post.title }}</a>
+                        </p>
+                    {% else %}
+                        <p class="text-sm text-muted-foreground">Nobody has commented yet.</p>
+                    {% endfor %}
+                </twig:Card:Content>
+            </twig:Card>
+        </aside>
+    </div>
+{% endblock %}

@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Repository;
+
+use App\Entity\Post;
+use App\Entity\PostStatusEnum;
+use Doctrine\ORM\QueryBuilder;
+use Doctrine\DBAL\Types\Types;
+use Symfony\Component\Uid\Uuid;
+use Symfony\Component\Clock\DatePoint;
+use App\RepositoryCriteria\PostCriteria;
+use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\DependencyInjection\Attribute\Lazy;
+use function is_string;
+
+#[Lazy]
+final class PostRepository extends AbstractRepository<Post, PostCriteria>
+{
+    public function __construct(ManagerRegistry $registry)
+    {
+        parent::__construct($registry, Post::class);
+    }
+
+    #[\Override]
+    protected function populateQueryBuilder(PostCriteria $criteria, QueryBuilder<Post> $qb): void
+    {
+        // sortBy must be first; fuzzy search puts similarity in front of it and keeps it as the tie-breaker
+        $this->sortBy($criteria, $qb);
+        $this->whereSearch($criteria, $qb);
+        $this->whereCategory($criteria, $qb);
+        $this->whereOnlyVisible($criteria, $qb);
+    }
+
+    private function whereSearch(PostCriteria $criteria, QueryBuilder<Post> $qb): void
+    {
+        if (null === $search = $criteria->search) {
+            return;
+        }
+        $this->whereFuzzySearch($qb, 'o.title', $search);
+    }
+
+    private function whereCategory(PostCriteria $criteria, QueryBuilder<Post> $qb): void
+    {
+        if (null === $category = $criteria->category) {
+            return;
+        }
+        $id = is_string($category) ? $category : $category->getId();
+        if (!Uuid::isValid($id)) {
+            $qb->andWhere('1 = 0');
+
+            return;
+        }
+        $qb->andWhere(
+            $qb->expr()->eq('o.category', $qb->createNamedParameter($id, 'uuid')),
+        );
+    }
+
+    /**
+     * Same rule as Post::isVisible()
+     */
+    private function whereOnlyVisible(PostCriteria $criteria, QueryBuilder<Post> $qb): void
+    {
+        if (false === $criteria->onlyVisible) {
+            return;
+        }
+        $qb->andWhere(
+            $qb->expr()->eq('o.status', $qb->createNamedParameter(PostStatusEnum::PUBLISHED->value)),
+            $qb->expr()->lte('o.publishedAt', $qb->createNamedParameter(new DatePoint(), Types::DATETIME_IMMUTABLE)),
+        );
+    }
+
+    private function sortBy(PostCriteria $criteria, QueryBuilder<Post> $qb): void
+    {
+        if (null === $sortBy = $criteria->sortBy) {
+            return;
+        }
+        // id breaks ties, so pages never repeat or skip a post
+        match ($sortBy) {
+            'published_at:desc' => $qb->addOrderBy('o.publishedAt', 'DESC')->addOrderBy('o.id', 'DESC'),
+            'published_at:asc' => $qb->addOrderBy('o.publishedAt', 'ASC')->addOrderBy('o.id', 'ASC'),
+            'title:asc' => $qb->addOrderBy('o.title', 'ASC')->addOrderBy('o.id', 'ASC'),
+        };
+    }
+}

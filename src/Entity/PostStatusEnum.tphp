@@ -1,0 +1,18 @@
+<?php
+
+namespace App\Entity;
+
+enum PostStatusEnum: string
+{
+    case DRAFT = 'draft';
+
+    case PUBLISHED = 'published';
+
+    public function getDisplayValue(): 'Draft'|'Published'
+    {
+        return match ($this) {
+            self::DRAFT => 'Draft',
+            self::PUBLISHED => 'Published',
+        };
+    }
+}

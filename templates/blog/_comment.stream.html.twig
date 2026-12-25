@@ -1,0 +1,4 @@
+{# @see ../../src/Controller/BlogController.tphp #}
+{# sent to everyone who has the post open #}
+<twig:Turbo:Stream:Append target="#comments">{{ include('blog/_comment.html.twig') }}</twig:Turbo:Stream:Append>
+<twig:Turbo:Stream:Update target="#nr-of-comments">{{ nr_of_comments }}</twig:Turbo:Stream:Update>

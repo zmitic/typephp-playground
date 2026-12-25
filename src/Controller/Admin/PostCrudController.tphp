@@ -1,0 +1,112 @@
+<?php
+
+namespace App\Controller\Admin;
+
+use App\Entity\Post;
+use DateTimeImmutable;
+use App\Entity\Category;
+use App\Entity\PostStatusEnum;
+use Symfony\Component\Clock\DatePoint;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+use Symfony\Component\Validator\Constraints\Length;
+use Symfony\Component\Validator\Constraints\NotNull;
+use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
+use EasyCorp\Bundle\EasyAdminBundle\Contracts\Field\FieldInterface;
+use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+
+final class PostCrudController extends AbstractCrudController<Post>
+{
+    #[\Override]
+    public static function getEntityFqcn(): class-string<Post>
+    {
+        return Post::class;
+    }
+
+    /**
+     * Null, so that the form calls the factory with the submitted values. A post can't exist without them.
+     */
+    #[\Override]
+    public function createEntity(string $entityFqcn): null
+    {
+        return null;
+    }
+
+    #[\Override]
+    public function configureCrud(Crud $crud): Crud
+    {
+        // ids are UUID v7, so this puts the newest first
+        return $crud
+            ->setEntityLabelInPlural('Posts')
+            ->setDefaultSort(['id' => 'DESC'])
+            ->setSearchFields(['title', 'content'])
+            ->setFormOptions(['factory' => $this->factory(...)]);
+    }
+
+    /**
+     * `empty_data` is null because EasyAdmin would turn blank text into '', which is not a non-empty-string.
+     */
+    #[\Override]
+    public function configureFields(string $pageName): iterable<FieldInterface>
+    {
+        yield TextField::new('title')->setFormTypeOptions([
+            'empty_data' => null,
+            'get_value' => static fn(Post $post): non-empty-string => $post->title,
+            'update_value' => static fn(non-empty-string $title, Post $post) => $post->title = $title,
+            'constraints' => [
+                new NotNull(message: 'Please enter a title.'),
+                new Length(max: 200),
+            ],
+        ]);
+
+        yield AssociationField::new('category')->setFormTypeOptions([
+            'get_value' => static fn(Post $post): Category => $post->category,
+            'update_value' => static fn(Category $category, Post $post) => $post->category = $category,
+            'constraints' => [
+                new NotNull(message: 'Please choose a category.'),
+            ],
+        ]);
+
+        yield TextareaField::new('content')->hideOnIndex()->setFormTypeOptions([
+            'empty_data' => null,
+            'get_value' => static fn(Post $post): non-empty-string => $post->content,
+            'update_value' => static fn(non-empty-string $content, Post $post) => $post->content = $content,
+            'constraints' => [
+                new NotNull(message: 'Please write something.'),
+            ],
+        ]);
+
+        $statuses = [
+            PostStatusEnum::DRAFT->getDisplayValue() => PostStatusEnum::DRAFT,
+            PostStatusEnum::PUBLISHED->getDisplayValue() => PostStatusEnum::PUBLISHED,
+        ];
+        yield ChoiceField::new('status')->setChoices($statuses)->setFormTypeOptions([
+            'placeholder' => false,
+            'get_value' => static fn(Post|null $post): PostStatusEnum => $post->status ?? PostStatusEnum::DRAFT,
+            'update_value' => static fn(PostStatusEnum $status, Post $post) => $post->changeStatus($status),
+        ]);
+
+        // after the status, because only a published post can have a date
+        $help = 'Only used when the status is "Published". Leave empty to publish now; a future date schedules the post.';
+        yield DateTimeField::new('publishedAt', 'Publish date')->setHelp($help)->setFormTypeOptions([
+            'get_value' => static fn(Post $post): DateTimeImmutable|null => $post->publishedAt,
+            'update_value' => static function (DateTimeImmutable|null $publishedAt, Post $post): void {
+                if (PostStatusEnum::PUBLISHED === $post->status) {
+                    $post->publishAt($publishedAt ?? new DatePoint());
+                }
+            },
+        ]);
+    }
+
+    private function factory(non-empty-string $title, non-empty-string $content, Category $category): Post
+    {
+        return new Post(
+            title: $title,
+            content: $content,
+            category: $category,
+        );
+    }
+}

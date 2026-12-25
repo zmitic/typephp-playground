@@ -1,0 +1,94 @@
+<?php
+
+namespace App\Command;
+
+use App\Entity\Post;
+use App\Entity\Category;
+use App\Repository\PostRepository;
+use App\Repository\CategoryRepository;
+use Symfony\Component\Clock\DatePoint;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Component\Console\Attribute\AsCommand;
+use function sprintf;
+
+#[AsCommand(name: 'app:load-samples', description: 'Fills an empty blog with sample categories and posts')]
+final readonly class LoadSamplesCommand
+{
+    public function __construct(
+        private CategoryRepository $categoryRepository,
+        private PostRepository $postRepository,
+    ) {}
+
+    public function __invoke(SymfonyStyle $io): 0|1
+    {
+        if ($this->categoryRepository->countByCriteria() > 0) {
+            $io->warning('The blog is not empty, nothing was added.');
+
+            return Command::FAILURE;
+        }
+
+        $typePhp = new Category('TypePHP');
+        $symfony = new Category('Symfony');
+        foreach ([$typePhp, $symfony] as $category) {
+            $this->categoryRepository->persist($category);
+            $draft = new Post(sprintf('Unfinished thoughts on %s', $category->name), 'This is a draft, so only the admin pages show it.', $category);
+            $this->postRepository->persist($draft);
+        }
+
+        $nrOfPosts = 0;
+        foreach ($this->getPosts($typePhp, $symfony) as $post) {
+            $nrOfPosts++;
+            $post->publishAt(new DatePoint(sprintf('-%d days', $nrOfPosts)));
+            $this->postRepository->persist($post);
+        }
+        $this->postRepository->flush();
+        $io->success(sprintf('Added %d published posts and a draft in each category.', $nrOfPosts));
+
+        return Command::SUCCESS;
+    }
+
+    /**
+     * The first one is the newest.
+     */
+    private function getPosts(Category $typePhp, Category $symfony): non-empty-list<Post>
+    {
+        return [
+            new Post(
+                title: 'Generics without docblocks',
+                content: 'In plain PHP, generics live in @template and @extends comments. Here they are part of the class line: AbstractRepository takes T, the entity, and F, its filter. PostRepository then says once that it works with Post and PostCriteria, and Psalm knows the type of every result. See src/Repository/AbstractRepository.tphp.',
+                category: $typePhp,
+            ),
+            new Post(
+                title: 'Why non-empty-string beats string',
+                content: 'A post without a title makes no sense, so the title is a non-empty-string and not just a string. Psalm then complains about any code that could pass an empty one. The check happens before the code runs, not when a visitor finds the bug. See src/Entity/Post.tphp.',
+                category: $typePhp,
+            ),
+            new Post(
+                title: 'Sorting with literal types',
+                content: 'The sort order of this list is not any string. It is one of three: published_at:desc, published_at:asc or title:asc. A typo in a controller is an error in Psalm, not a list in the wrong order. See src/RepositoryCriteria/PostCriteria.tphp.',
+                category: $typePhp,
+            ),
+            new Post(
+                title: 'Production without TypePHP',
+                content: 'TypePHP compiles to plain PHP. The script bin/build writes readable PHP files to dist, with the types moved to docblocks. The server can then run the blog without the typephp/lang package.',
+                category: $typePhp,
+            ),
+            new Post(
+                title: 'A filter form that fills an object',
+                content: 'The search box on the home page is a normal Symfony form. A value resolver submits it and gives the controller a ready PostCriteria object. The controller never reads the query string itself. See src/ValueResolver/RepositoryCriteriaResolver.tphp.',
+                category: $symfony,
+            ),
+            new Post(
+                title: 'EasyAdmin with typed fields',
+                content: 'The admin pages come from EasyAdmin, a package written in plain PHP. Its controllers here are TypePHP classes, and they work with the same precise types as the rest of the blog. See src/Controller/Admin/PostCrudController.tphp.',
+                category: $symfony,
+            ),
+            new Post(
+                title: 'Live comments with Mercure',
+                content: 'Open a post in two windows and write a comment in one. It appears in the other without a reload. The server renders a small Turbo template and Mercure sends it to everyone who has the post open. See templates/blog/_comment.stream.html.twig.',
+                category: $symfony,
+            ),
+        ];
+    }
+}

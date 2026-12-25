@@ -1,0 +1,17 @@
+{
+    "_hash": "1734f61a12411eb6fc98a1d5ae236dc58fea39a8f74dcb7e215834a4ecb46916",
+    "patches": {
+        "typephp/lang": [
+            {
+                "package": "typephp/lang",
+                "description": "Editor: go to the file of a Twig template name or an @see path",
+                "url": "patches/typephp-lang-twig-templates.patch",
+                "sha256": "419f75cda797a8bd42bc699589a7111f4cbc8a05308e5b00b3cd11add02629ed",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            }
+        ]
+    }
+}

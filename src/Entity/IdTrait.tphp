@@ -1,0 +1,15 @@
+<?php
+
+namespace App\Entity;
+
+use Symfony\Component\Uid\Uuid;
+
+trait IdTrait
+{
+    protected Uuid $id;
+
+    public function getId(): non-empty-string
+    {
+        return $this->id->toString();
+    }
+}

@@ -1,0 +1,73 @@
+--- a/src/Internal/Lsp/ProxyServer.php
++++ b/src/Internal/Lsp/ProxyServer.php
+@@ -1072,6 +1072,21 @@
+         }
+ 
+         $doc = $this->documents[$realUri];
++        if ($method === 'textDocument/definition' && $id !== null) {
++            $offset = $doc['result']->sourceMap->sourcePositionToOffset($line, $char, utf16: true);
++            $fileUri = $this->findLinkedFileUri($doc['source'], $offset, $doc['realPath']);
++            if ($fileUri !== null) {
++                $start = ['line' => 0, 'character' => 0];
++                ($this->sendToClient)([
++                    'jsonrpc' => '2.0',
++                    'id' => $id,
++                    'result' => ['uri' => $fileUri, 'range' => ['start' => $start, 'end' => $start]],
++                ]);
++
++                return;
++            }
++        }
++
+         $mappedPos = $doc['result']->sourceMap->toGeneratedPosition($line, $char, utf16: true);
+         $textDoc['uri'] = $doc['shadowUri'];
+         $params['textDocument'] = $textDoc;
+@@ -1101,6 +1116,48 @@
+     }
+ 
+     /**
++     * Finds the file that the text at the given offset points to:
++     * - a Twig template name such as `'blog/show.html.twig'`, in the project's `templates/` directory
++     * - `@see ../../config/doctrine/Post.orm.xml` in a docblock, relative to the directory of the `.tphp` file
++     */
++    private function findLinkedFileUri(string $source, int $offset, string $realPath): ?string
++    {
++        foreach (\PhpToken::tokenize($source) as $token) {
++            if ($token->pos > $offset) {
++                return null;
++            }
++            if ($offset > $token->pos + \strlen($token->text)) {
++                continue;
++            }
++
++            $path = null;
++            if ($token->is(\T_CONSTANT_ENCAPSED_STRING) && str_ends_with($token->text, '.twig' . $token->text[0])) {
++                $path = $this->projectRoot() . '/templates/' . substr($token->text, 1, -1);
++            }
++            if ($token->is(\T_DOC_COMMENT)) {
++                $path = self::findSeePathAt($token->text, $offset - $token->pos, \dirname($realPath));
++            }
++            if ($path !== null && is_file($path)) {
++                return UriMapper::pathToUri((string) realpath($path), $this->workspace?->uriMapper()->clientUriPrefix() ?? '');
++            }
++        }
++
++        return null;
++    }
++
++    private static function findSeePathAt(string $docblock, int $offset, string $directory): ?string
++    {
++        preg_match_all('/@see\s+([^\s*}]+)/', $docblock, $matches, \PREG_OFFSET_CAPTURE);
++        foreach ($matches[1] as [$path, $start]) {
++            if ($offset >= $start && $offset <= $start + \strlen($path)) {
++                return $directory . '/' . $path;
++            }
++        }
++
++        return null;
++    }
++
++    /**
+      * @param array<string, mixed> $msg
+      */
+     private function handleDocumentSymbol(array $msg, int|string|null $id): void

@@ -1,0 +1,15 @@
+<?php
+
+namespace App\RepositoryCriteria;
+
+use App\Repository\CategoryRepository;
+
+/**
+ * @see CategoryRepository
+ */
+final class CategoryCriteria implements RepositoryCriteriaInterface
+{
+    public function __construct(
+        public 'name:asc'|null $sortBy = 'name:asc',
+    ) {}
+}

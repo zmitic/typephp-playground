@@ -1,0 +1,45 @@
+<?php
+
+namespace App\DQL;
+
+use Override;
+use LogicException;
+use Doctrine\ORM\Query\Parser;
+use Doctrine\ORM\Query\AST\Node;
+use Doctrine\ORM\Query\SqlWalker;
+use Doctrine\ORM\Query\TokenType;
+use Doctrine\ORM\Query\AST\Functions\FunctionNode;
+use function sprintf;
+
+/**
+ * SIMILARITY(field, search): distance between 0 and 1, so the best match sorts first (pg_trgm).
+ */
+final class SimilarityFunction extends FunctionNode
+{
+    private Node|null $stringPrimary = null;
+
+    private Node|null $stringSecondary = null;
+
+    #[Override]
+    public function getSql(SqlWalker $sqlWalker): non-empty-string
+    {
+        $primary = $this->stringPrimary ?? throw new LogicException();
+        $secondary = $this->stringSecondary ?? throw new LogicException();
+
+        return sprintf('%s <->> %s', $primary->dispatch($sqlWalker), $secondary->dispatch($sqlWalker));
+    }
+
+    #[Override]
+    public function parse(Parser $parser): void
+    {
+        $parser->match(TokenType::T_IDENTIFIER);
+        $parser->match(TokenType::T_OPEN_PARENTHESIS);
+
+        $this->stringPrimary = $parser->StringPrimary();
+
+        $parser->match(TokenType::T_COMMA);
+        $this->stringSecondary = $parser->StringPrimary();
+
+        $parser->match(TokenType::T_CLOSE_PARENTHESIS);
+    }
+}

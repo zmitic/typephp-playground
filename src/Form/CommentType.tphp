@@ -1,0 +1,66 @@
+<?php
+
+namespace App\Form;
+
+use App\Entity\Post;
+use App\Entity\Comment;
+use Webmozart\Assert\Assert;
+use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\FormInterface;
+use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Validator\Constraints\Length;
+use Symfony\Component\Validator\Constraints\NotNull;
+use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
+
+/**
+ * Comments can't be edited, so the fields only feed the factory.
+ *
+ * @see \App\Controller\BlogController::show()
+ */
+final class CommentType extends AbstractType<Comment>
+{
+    #[\Override]
+    public function configureOptions(OptionsResolver $resolver): void
+    {
+        $resolver->setRequired('post');
+        $resolver->setAllowedTypes('post', Post::class);
+        $resolver->setDefault('factory', $this->factory(...));
+    }
+
+    #[\Override]
+    public function buildForm(FormBuilderInterface<Comment> $builder, array $options): void
+    {
+        $builder->add('author', TextType::class, [
+            'label' => 'Your name',
+            'get_value' => static fn(Comment $comment): non-empty-string => $comment->author,
+            'update_value' => static fn(non-empty-string $_author): null => null,
+            'constraints' => [
+                new NotNull(message: 'Please enter your name.'),
+                new Length(max: 100),
+            ],
+        ]);
+
+        $builder->add('content', TextareaType::class, [
+            'label' => 'Comment',
+            'get_value' => static fn(Comment $comment): non-empty-string => $comment->content,
+            'update_value' => static fn(non-empty-string $_content): null => null,
+            'constraints' => [
+                new NotNull(message: 'Please write a comment.'),
+            ],
+        ]);
+    }
+
+    private function factory(non-empty-string $author, non-empty-string $content, FormInterface<Comment> $form): Comment
+    {
+        $post = $form->getConfig()->getOption('post');
+        Assert::isInstanceOf($post, Post::class);
+
+        return new Comment(
+            post: $post,
+            author: $author,
+            content: $content,
+        );
+    }
+}

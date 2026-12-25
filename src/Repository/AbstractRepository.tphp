@@ -1,0 +1,136 @@
+<?php
+
+namespace App\Repository;
+
+use Override;
+use LogicException;
+use Webmozart\Assert\Assert;
+use Doctrine\ORM\QueryBuilder;
+use Doctrine\ORM\Query\Expr\OrderBy;
+use Doctrine\ORM\Query\QueryException;
+use Doctrine\Persistence\ManagerRegistry;
+use Rekalogika\Rekapager\Bundle\PagerOptions;
+use Rekalogika\Rekapager\Offset\OffsetPageable;
+use Symfony\Contracts\Service\Attribute\Required;
+use Rekalogika\Rekapager\Contracts\PagerInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
+use App\RepositoryCriteria\RepositoryCriteriaInterface;
+use Rekalogika\Rekapager\Doctrine\ORM\QueryBuilderAdapter;
+use Rekalogika\Rekapager\Bundle\Contracts\PagerFactoryInterface;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use function count;
+use function sprintf;
+
+abstract class AbstractRepository<T of object, F of RepositoryCriteriaInterface> extends ServiceEntityRepository<T>
+{
+    #[Required]
+    final public RequestStack|null $requestStack = null;
+
+    #[Required]
+    final public PagerFactoryInterface<object>|null $pagerFactory = null;
+
+    public function __construct(
+        ManagerRegistry $registry,
+        class-string<T> $entityClass,
+    ) {
+        parent::__construct($registry, $entityClass);
+    }
+
+    final public function persist(T $entity): void
+    {
+        parent::getEntityManager()->persist($entity);
+    }
+
+    final public function flush(): void
+    {
+        parent::getEntityManager()->flush();
+    }
+
+    final public function paginate(F|null $criteria, positive-int $itemsPerPage): PagerInterface<int, T>
+    {
+        $qb = $this->createQueryBuilderFromCriteria($criteria);
+        $pageable = new OffsetPageable(
+            adapter: new QueryBuilderAdapter($qb),
+            itemsPerPage: $itemsPerPage,
+            count: false,
+        );
+
+        $request = $this->requestStack?->getCurrentRequest() ?? throw new LogicException('Pagination needs a request.');
+        $pagerFactory = $this->pagerFactory ?? throw new LogicException('DI failure');
+
+        return $pagerFactory->createPager(
+            pageable: $pageable,
+            request: $request,
+            options: new PagerOptions(
+                proximity: 1,
+            ),
+        );
+    }
+
+    /**
+     * @throws QueryException
+     */
+    final public function findAllByCriteria(F|null $criteria = null, int<1, 1000> $maxResults = 1_000): list<T>
+    {
+        $qb = $this->createQueryBuilderFromCriteria($criteria)->setMaxResults($maxResults);
+
+        return $qb->getQuery()->getResult();
+    }
+
+    final public function countByCriteria(F|null $criteria = null): non-negative-int
+    {
+        $qb = $this->createQueryBuilderFromCriteria($criteria);
+
+        // Joined to-many relations repeat the entity. DISTINCT is ~3x slower on big tables, so use it only when there are joins
+        $joins = $qb->getDQLPart('join');
+        Assert::isArray($joins);
+        $select = count($joins) === 0 ? 'COUNT(o.id)' : 'COUNT(DISTINCT o.id)';
+
+        // Criteria may add an ORDER BY; remove it
+        $query = $qb->select($select)->resetDQLPart('orderBy')->getQuery();
+        $count = (int) $query->getSingleScalarResult();
+
+        return max(0, $count);
+    }
+
+    #[Override]
+    protected function getEntityManager(): never
+    {
+        throw new LogicException('Use persist() and flush() instead.');
+    }
+
+    abstract protected function populateQueryBuilder(F $criteria, QueryBuilder<T> $qb): void;
+
+    /**
+     * Fuzzy-matches the field against the search, and orders by similarity first.
+     * Any ordering already set stays as the tie-breaker; without one, id breaks ties.
+     */
+    final protected function whereFuzzySearch(QueryBuilder<T> $qb, non-empty-string $field, non-empty-string $search): void
+    {
+        $parameter = $qb->createNamedParameter($search);
+        $qb->andWhere(sprintf('FUZZY_SEARCH(%s, %s) = true', $field, $parameter));
+        $existingOrderBy = $qb->getDQLPart('orderBy');
+        Assert::isList($existingOrderBy);
+        Assert::allIsInstanceOf($existingOrderBy, OrderBy::class);
+        // the expression itself, not a select alias: finders that change the select would lose the alias
+        $qb->orderBy(sprintf('SIMILARITY(%s, %s)', $field, $parameter));
+        if (count($existingOrderBy) === 0) {
+            $qb->addOrderBy('o.id');
+
+            return;
+        }
+        foreach ($existingOrderBy as $orderBy) {
+            $qb->addOrderBy($orderBy);
+        }
+    }
+
+    private function createQueryBuilderFromCriteria(F|null $criteria): QueryBuilder<T>
+    {
+        $qb = $this->createQueryBuilder('o');
+        if (null !== $criteria) {
+            $this->populateQueryBuilder($criteria, $qb);
+        }
+
+        return $qb;
+    }
+}

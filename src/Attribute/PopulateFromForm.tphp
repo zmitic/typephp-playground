@@ -1,0 +1,17 @@
+<?php
+
+namespace App\Attribute;
+
+use Attribute;
+use Symfony\Component\Form\FormTypeInterface;
+
+/**
+ * @see \App\ValueResolver\RepositoryCriteriaResolver::resolve
+ */
+#[Attribute(Attribute::TARGET_PARAMETER)]
+final class PopulateFromForm
+{
+    public function __construct(
+        public class-string<FormTypeInterface> $formType,
+    ) {}
+}

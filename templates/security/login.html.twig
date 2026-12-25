@@ -1,0 +1,31 @@
+{# @see ../../src/Controller/SecurityController.tphp #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Log in{% endblock %}
+
+{% block body %}
+    <twig:Card class="mx-auto max-w-sm">
+        <twig:Card:Header>
+            <twig:Card:Title>Log in</twig:Card:Title>
+            <twig:Card:Description>This is a playground: use "admin" for both.</twig:Card:Description>
+        </twig:Card:Header>
+        <twig:Card:Content>
+            {# EasyAdmin has its own assets, so the page after login needs a full page load #}
+            <form method="post" action="{{ path('app_login') }}" class="space-y-4" data-turbo="false">
+                {% if error %}
+                    <p class="text-sm text-destructive">{{ error.messageKey|trans(error.messageData, 'security') }}</p>
+                {% endif %}
+                <div class="space-y-2">
+                    <twig:Label for="username">Username</twig:Label>
+                    <twig:Input id="username" name="_username" value="{{ last_username }}" autocomplete="username" required autofocus />
+                </div>
+                <div class="space-y-2">
+                    <twig:Label for="password">Password</twig:Label>
+                    <twig:Input id="password" type="password" name="_password" autocomplete="current-password" required />
+                </div>
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                <twig:Button type="submit" class="w-full">Log in</twig:Button>
+            </form>
+        </twig:Card:Content>
+    </twig:Card>
+{% endblock %}

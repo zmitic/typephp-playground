@@ -1,0 +1,3 @@
+{% set reading_time = post.content|reading_time %}
+<twig:Badge variant="secondary">{{ post.category }}</twig:Badge>
+{{ post.publishedAt|date('M j, Y') }}, {{ reading_time.minutes }} min read

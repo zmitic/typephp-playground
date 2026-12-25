@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Repository;
+
+use App\Entity\Comment;
+use App\Entity\PostStatusEnum;
+use Doctrine\ORM\QueryBuilder;
+use Doctrine\DBAL\Types\Types;
+use Symfony\Component\Uid\Uuid;
+use Symfony\Component\Clock\DatePoint;
+use Doctrine\Persistence\ManagerRegistry;
+use App\RepositoryCriteria\CommentCriteria;
+use Symfony\Component\DependencyInjection\Attribute\Lazy;
+use function is_string;
+
+#[Lazy]
+final class CommentRepository extends AbstractRepository<Comment, CommentCriteria>
+{
+    public function __construct(ManagerRegistry $registry)
+    {
+        parent::__construct($registry, Comment::class);
+    }
+
+    #[\Override]
+    protected function populateQueryBuilder(CommentCriteria $criteria, QueryBuilder<Comment> $qb): void
+    {
+        $this->wherePost($criteria, $qb);
+        $this->whereOnlyVisiblePosts($criteria, $qb);
+        $this->sortBy($criteria, $qb);
+    }
+
+    private function wherePost(CommentCriteria $criteria, QueryBuilder<Comment> $qb): void
+    {
+        if (null === $post = $criteria->post) {
+            return;
+        }
+        $id = is_string($post) ? $post : $post->getId();
+        if (!Uuid::isValid($id)) {
+            $qb->andWhere('1 = 0');
+
+            return;
+        }
+        $qb->andWhere(
+            $qb->expr()->eq('o.post', $qb->createNamedParameter($id, 'uuid')),
+        );
+    }
+
+    private function whereOnlyVisiblePosts(CommentCriteria $criteria, QueryBuilder<Comment> $qb): void
+    {
+        if (false === $criteria->onlyVisiblePosts) {
+            return;
+        }
+        $qb->innerJoin('o.post', 'post');
+        $qb->andWhere(
+            $qb->expr()->eq('post.status', $qb->createNamedParameter(PostStatusEnum::PUBLISHED->value)),
+            $qb->expr()->lte('post.publishedAt', $qb->createNamedParameter(new DatePoint(), Types::DATETIME_IMMUTABLE)),
+        );
+    }
+
+    private function sortBy(CommentCriteria $criteria, QueryBuilder<Comment> $qb): void
+    {
+        if (null === $sortBy = $criteria->sortBy) {
+            return;
+        }
+        // ids are UUID v7, so they sort by creation time
+        match ($sortBy) {
+            'created_at:asc' => $qb->addOrderBy('o.id', 'ASC'),
+            'created_at:desc' => $qb->addOrderBy('o.id', 'DESC'),
+        };
+    }
+}

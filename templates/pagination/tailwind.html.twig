@@ -1,0 +1,52 @@
+{%- extends '@RekalogikaRekapager/base.html.twig' -%}
+
+{%- block pager -%}
+    <twig:Pagination>
+        <twig:Pagination:Content>
+            {{- block("items", _self) -}}
+        </twig:Pagination:Content>
+    </twig:Pagination>
+
+{%- endblock -%}
+
+{%- block current -%}
+    <twig:Pagination:Item>
+        <twig:Pagination:Link href="{{ href }}" active>{{- number|default(block("label_unknown", _self)) -}}</twig:Pagination:Link>
+    </twig:Pagination:Item>
+{%- endblock -%}
+
+{%- block neighbor -%}
+    <twig:Pagination:Item>
+        <twig:Pagination:Link href="{{ href }}">{{- number|default(block("label_unknown", _self)) -}}</twig:Pagination:Link>
+    </twig:Pagination:Item>
+{%- endblock -%}
+
+{%- block previous -%}
+    <twig:Pagination:Item >
+        <twig:Pagination:Previous href="{{ href }}"/>
+    </twig:Pagination:Item>
+{%- endblock -%}
+
+{%- block next -%}
+    <twig:Pagination:Item>
+        <twig:Pagination:Next href="{{ href }}" />
+    </twig:Pagination:Item>
+{%- endblock -%}
+
+{%- block first -%}
+    <twig:Pagination:Item>
+        <twig:Pagination:Link href="{{ href }}">{{- block("label_first", _self) -}}</twig:Pagination:Link>
+    </twig:Pagination:Item>
+{%- endblock -%}
+
+{%- block last -%}
+    <twig:Pagination:Item>
+        <twig:Pagination:Link href="{{ href }}">{{- block("label_last", _self) -}}</twig:Pagination:Link>
+    </twig:Pagination:Item>
+{%- endblock -%}
+
+{%- block gap -%}
+    <twig:Pagination:Item>
+        <twig:Pagination:Ellipsis />
+    </twig:Pagination:Item>
+{%- endblock -%}

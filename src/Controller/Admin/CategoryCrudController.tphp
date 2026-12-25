@@ -1,0 +1,94 @@
+<?php
+
+namespace App\Controller\Admin;
+
+use App\Entity\Category;
+use App\Repository\PostRepository;
+use App\RepositoryCriteria\PostCriteria;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
+use Symfony\Component\Validator\Constraints\Length;
+use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
+use Symfony\Component\Validator\Constraints\NotNull;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use EasyCorp\Bundle\EasyAdminBundle\Contracts\Field\FieldInterface;
+use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+
+final class CategoryCrudController extends AbstractCrudController<Category>
+{
+    public function __construct(private readonly PostRepository $postRepository) {}
+
+    #[\Override]
+    public static function getEntityFqcn(): class-string<Category>
+    {
+        return Category::class;
+    }
+
+    /**
+     * Null, so that the form calls the factory with the submitted values. A category can't exist without a name.
+     */
+    #[\Override]
+    public function createEntity(string $entityFqcn): null
+    {
+        return null;
+    }
+
+    #[\Override]
+    public function configureCrud(Crud $crud): Crud
+    {
+        $options = [
+            'constraints' => [
+                new UniqueEntity('name', message: 'This category already exists.', entityClass: Category::class),
+            ],
+        ];
+
+        return $crud
+            ->setEntityLabelInPlural('Categories')
+            ->setDefaultSort(['name' => 'ASC'])
+            ->setFormOptions(['factory' => $this->factory(...), ...$options], $options);
+    }
+
+    /**
+     * A category with posts can't be deleted, so it has no delete button.
+     */
+    #[\Override]
+    public function configureActions(Actions $actions): Actions
+    {
+        $hideWhenUsed = fn(Action $action): Action => $action->displayIf($this->hasNoPosts(...));
+
+        return $actions
+            ->disable(Action::BATCH_DELETE)
+            ->update(Crud::PAGE_INDEX, Action::DELETE, $hideWhenUsed)
+            ->update(Crud::PAGE_DETAIL, Action::DELETE, $hideWhenUsed);
+    }
+
+    /**
+     * `empty_data` is null because EasyAdmin would turn blank text into '', which is not a non-empty-string.
+     */
+    #[\Override]
+    public function configureFields(string $pageName): iterable<FieldInterface>
+    {
+        yield TextField::new('name')->setFormTypeOptions([
+            'empty_data' => null,
+            'get_value' => static fn(Category $category): non-empty-string => $category->name,
+            'update_value' => static fn(non-empty-string $name, Category $category) => $category->name = $name,
+            'constraints' => [
+                new NotNull(message: 'Please enter a name.'),
+                new Length(max: 100),
+            ],
+        ]);
+    }
+
+    private function hasNoPosts(Category $category): bool
+    {
+        $criteria = new PostCriteria(category: $category);
+
+        return $this->postRepository->countByCriteria($criteria) === 0;
+    }
+
+    private function factory(non-empty-string $name): Category
+    {
+        return new Category($name);
+    }
+}

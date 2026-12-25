@@ -1,0 +1,19 @@
+<?php
+
+namespace App\RepositoryCriteria;
+
+use App\Entity\Category;
+use App\Repository\PostRepository;
+
+/**
+ * @see PostRepository
+ */
+final class PostCriteria implements RepositoryCriteriaInterface
+{
+    public function __construct(
+        public non-empty-string|null $search = null,
+        public Category|non-empty-string|null $category = null,
+        public 'published_at:desc'|'published_at:asc'|'title:asc'|null $sortBy = 'published_at:desc',
+        public bool $onlyVisible = false,
+    ) {}
+}

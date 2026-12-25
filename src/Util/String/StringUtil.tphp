@@ -1,0 +1,15 @@
+<?php
+
+namespace App\Util\String;
+
+use function trim;
+
+final class StringUtil
+{
+    public static function toNonEmptyStringOrNull(string|null $value): non-empty-string|null
+    {
+        $trimmed = trim($value ?? '');
+
+        return '' === $trimmed ? null : $trimmed;
+    }
+}

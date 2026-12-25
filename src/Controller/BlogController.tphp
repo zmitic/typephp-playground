@@ -1,0 +1,104 @@
+<?php
+
+namespace App\Controller;
+
+use App\Entity\Post;
+use App\DTO\BlogStats;
+use App\Entity\Comment;
+use App\Form\CommentType;
+use Strictify\Lazy\LazyInt;
+use App\Form\PostFilterType;
+use Strictify\Lazy\LazyList;
+use Psr\Log\LoggerInterface;
+use App\Repository\PostRepository;
+use App\Attribute\PopulateFromForm;
+use App\Repository\CommentRepository;
+use Symfony\Component\Mercure\Update;
+use App\RepositoryCriteria\PostCriteria;
+use App\RepositoryCriteria\CommentCriteria;
+use Symfony\Component\Mercure\HubInterface;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\Requirement;
+use Symfony\Component\Mercure\Exception\ExceptionInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+
+final class BlogController extends AbstractController
+{
+    public function __construct(
+        private readonly PostRepository $postRepository,
+        private readonly CommentRepository $commentRepository,
+        private readonly HubInterface $hub,
+        private readonly LoggerInterface $logger,
+    ) {}
+
+    #[Route('/', name: 'app_blog_index', methods: ['GET'])]
+    public function index(#[PopulateFromForm(PostFilterType::class)] PostCriteria $criteria): Response
+    {
+        $criteria->onlyVisible = true;
+        $pager = $this->postRepository->paginate($criteria, itemsPerPage: 5);
+
+        return $this->render('blog/index.html.twig', [
+            'pager' => $pager,
+            'stats' => $this->getStats(),
+        ]);
+    }
+
+    #[Route('/post/{id:post}/{slug}', name: 'app_blog_show', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]
+    public function show(Post $post, Request $request): Response
+    {
+        if (!$post->isVisible()) {
+            throw $this->createNotFoundException('The post is not published.');
+        }
+        $form = $this->createForm(CommentType::class, options: ['post' => $post]);
+        $form->handleRequest($request);
+        $comment = $form->getData();
+        if ($form->isSubmitted() && $form->isValid() && null !== $comment) {
+            $this->commentRepository->persist($comment);
+            $this->commentRepository->flush();
+            $this->pushToReaders($comment);
+
+            return $this->redirectToRoute('app_blog_show', ['id' => $post->getId(), 'slug' => $post->getSlug()], Response::HTTP_SEE_OTHER);
+        }
+        $criteria = new CommentCriteria(post: $post, sortBy: 'created_at:asc');
+
+        return $this->render('blog/show.html.twig', [
+            'post' => $post,
+            'comments' => $this->commentRepository->findAllByCriteria($criteria),
+            'form' => $form,
+        ]);
+    }
+
+    private function getStats(): BlogStats
+    {
+        $visiblePosts = new PostCriteria(onlyVisible: true);
+        $visibleComments = new CommentCriteria(onlyVisiblePosts: true);
+        $latestComments = new CommentCriteria(sortBy: 'created_at:desc', onlyVisiblePosts: true);
+
+        return new BlogStats(
+            nrOfPosts: new LazyInt(fn(): non-negative-int => $this->postRepository->countByCriteria($visiblePosts)),
+            nrOfComments: new LazyInt(fn(): non-negative-int => $this->commentRepository->countByCriteria($visibleComments)),
+            latestComments: new LazyList(fn(): list<Comment> => $this->commentRepository->findAllByCriteria($latestComments, maxResults: 5)),
+        );
+    }
+
+    /**
+     * Shows the comment to everyone who has the post open. It is already saved, so a failing hub must not show an error.
+     */
+    private function pushToReaders(Comment $comment): void
+    {
+        $post = $comment->post;
+        $criteria = new CommentCriteria(post: $post);
+        $html = $this->renderView('blog/_comment.stream.html.twig', [
+            'comment' => $comment,
+            'nr_of_comments' => $this->commentRepository->countByCriteria($criteria),
+        ]);
+        $update = new Update('post-' . $post->getId(), $html);
+        try {
+            $this->hub->publish($update);
+        } catch (ExceptionInterface $exception) {
+            $this->logger->error('The comment was not pushed to readers.', ['exception' => $exception]);
+        }
+    }
+}

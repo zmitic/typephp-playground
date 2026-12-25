@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Form;
+
+use App\Entity\Category;
+use App\RepositoryCriteria\PostCriteria;
+use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\SearchType;
+
+/**
+ * @see \App\Controller\BlogController::index()
+ */
+final class PostFilterType extends AbstractType<PostCriteria>
+{
+    #[\Override]
+    public function buildForm(FormBuilderInterface<PostCriteria> $builder, array $options): void
+    {
+        $builder->add('search', SearchType::class, [
+            'attr' => ['placeholder' => 'Search titles'],
+        ]);
+
+        $builder->add('category', EntityType::class, [
+            'class' => Category::class,
+            'placeholder' => 'All',
+        ]);
+
+        $builder->add('sortBy', ChoiceType::class, [
+            'label' => 'Sort by',
+            'placeholder' => false,
+            'choices' => [
+                'Newest' => 'published_at:desc',
+                'Oldest' => 'published_at:asc',
+                'Title' => 'title:asc',
+            ],
+        ]);
+    }
+}

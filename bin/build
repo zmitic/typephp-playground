@@ -1,0 +1,49 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use TypePHP\Lang\Lang;
+
+/**
+ * Compiles src/ to plain PHP in dist/, so production runs without TypePHP.
+ * Run it before `composer install --no-dev`.
+ *
+ * `tphp build` makes dist/autoload.php, but puts all tags of a docblock on one line. So its files are replaced
+ * with readable ones: `lspMode` gives each tag its own line, and a docblock that shares a line with the code after it
+ * gets its own lines. Line numbers then differ from the .tphp files.
+ */
+
+const BUILD_DIR = 'dist';
+
+chdir(dirname(__DIR__));
+
+// always start clean, so deleted classes don't stay behind
+exec('rm -rf ' . BUILD_DIR);
+passthru('vendor/bin/tphp build --strict', $exitCode);
+if (0 !== $exitCode) {
+    exit($exitCode);
+}
+
+// only the compiler is needed here, not the runtime checks
+putenv('TYPEPHP_DISABLE=1');
+require 'vendor/autoload.php';
+
+$nrOfFiles = 0;
+$directory = new RecursiveDirectoryIterator(BUILD_DIR . '/src', FilesystemIterator::SKIP_DOTS);
+foreach (new RecursiveIteratorIterator($directory) as $file) {
+    $targetPath = $file->getPathname();
+    $relativePath = substr($targetPath, strlen(BUILD_DIR . '/'));
+    $path = preg_replace('/\.php$/', '.tphp', $relativePath);
+    $source = file_get_contents($path);
+    if (false === $source) {
+        exit(1);
+    }
+    $result = Lang::transpileWithMap($source, $path, lspMode: true);
+    $code = preg_replace('~^( *)/\*\* (.+?) \*/ (?=\S)~m', "$1/**\n$1 * $2\n$1 */\n$1", $result->code);
+    if (null === $code || false === file_put_contents($targetPath, $code)) {
+        exit(1);
+    }
+    $nrOfFiles++;
+}
+echo "Made $nrOfFiles files readable.\n";

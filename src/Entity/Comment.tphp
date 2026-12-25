@@ -1,0 +1,24 @@
+<?php
+
+namespace App\Entity;
+
+use DateTimeImmutable;
+use Symfony\Component\Uid\Uuid;
+use Symfony\Component\Clock\DatePoint;
+
+/**
+ * @see ../../config/doctrine/Comment.orm.xml
+ */
+final class Comment
+{
+    use IdTrait;
+
+    public function __construct(
+        public Post $post,
+        public non-empty-string $author,
+        public non-empty-string $content,
+        public DateTimeImmutable $createdAt = new DatePoint(),
+    ) {
+        $this->id = Uuid::v7();
+    }
+}

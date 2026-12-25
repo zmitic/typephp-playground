@@ -1,0 +1,74 @@
+<?php
+
+namespace App\ValueResolver;
+
+use Override;
+use Webmozart\Assert\Assert;
+use App\Attribute\PopulateFromForm;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Form\FormTypeInterface;
+use Symfony\Component\Form\FormFactoryInterface;
+use App\RepositoryCriteria\RepositoryCriteriaInterface;
+use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
+use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
+use function is_subclass_of;
+
+final readonly class RepositoryCriteriaResolver implements ValueResolverInterface
+{
+    public function __construct(
+        private FormFactoryInterface $formFactory,
+    ) {}
+
+    #[Override]
+    public function resolve(Request $request, ArgumentMetadata $argument): list<RepositoryCriteriaInterface>
+    {
+        $argumentType = $argument->getType();
+        if (null === $argumentType) {
+            return [];
+        }
+        if (!is_subclass_of($argumentType, RepositoryCriteriaInterface::class)) {
+            return [];
+        }
+
+        $populateFromForm = $argument->getAttributesOfType(PopulateFromForm::class)[0] ?? null;
+        if (null === $populateFromForm) {
+            return [];
+        }
+
+        return [$this->createFromForm($request, $argumentType, $populateFromForm->formType)];
+    }
+
+    private function createFromForm(Request $request, class-string<RepositoryCriteriaInterface> $criteriaClass, class-string<FormTypeInterface> $formType): RepositoryCriteriaInterface
+    {
+        $defaults = new $criteriaClass();
+        $formBuilder = $this->formFactory->createNamedBuilder('filter', $formType, $defaults, options: [
+            'method' => 'GET',
+            'block_name' => null,
+            'csrf_protection' => false,
+            'required' => false,
+            'attr' => [
+                'autocomplete' => 'off',
+                'role' => 'presentation'
+            ],
+        ]);
+
+        $form = $formBuilder->getForm();
+
+        $name = $form->getName();
+        if ($request->query->has($name)) {
+            $form->submit($request->query->all($name), clearMissing: false);
+        }
+
+        $request->attributes->set('_filter_form', $form->createView());
+
+        // invalid input must not reach the repository; use defaults, the view still shows the errors
+        if ($form->isSubmitted() && !$form->isValid()) {
+            return new $criteriaClass();
+        }
+
+        $criteria = $form->getData();
+        Assert::isInstanceOf($criteria, $criteriaClass);
+
+        return $criteria;
+    }
+}

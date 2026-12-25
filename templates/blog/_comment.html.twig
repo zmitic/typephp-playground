@@ -1,0 +1,6 @@
+{# @see ../../src/Controller/BlogController.tphp #}
+{# the id lets Turbo replace a comment instead of adding it twice #}
+<article id="comment-{{ comment.id }}" class="space-y-1 rounded-lg border p-4">
+    <p class="text-sm text-muted-foreground"><span class="font-medium text-foreground">{{ comment.author }}</span>, {{ comment.createdAt|date('M j, Y H:i') }}</p>
+    <p>{{ comment.content|nl2br }}</p>
+</article>

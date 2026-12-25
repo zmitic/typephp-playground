@@ -1,0 +1,27 @@
+{# @see ../../src/Controller/BlogController.tphp #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block body %}
+    {# comments by other readers arrive here from the Mercure hub #}
+    <twig:Turbo:Stream:From :topics="'post-' ~ post.id" />
+
+    <article class="mx-auto max-w-2xl space-y-6">
+        <h1 class="text-3xl font-bold">{{ post.title }}</h1>
+        <div class="text-sm text-muted-foreground">{{ include('blog/_meta.html.twig') }}</div>
+        <div class="leading-relaxed">{{ post.content|nl2br }}</div>
+        <twig:Separator />
+        <h2 class="text-xl font-semibold">Comments (<span id="nr-of-comments">{{ comments|length }}</span>)</h2>
+        <div id="comments" class="space-y-3">
+            {% for comment in comments %}
+                {{ include('blog/_comment.html.twig') }}
+            {% endfor %}
+        </div>
+        {{ form_start(form, {attr: {class: 'space-y-4', novalidate: 'novalidate'}}) }}
+            {{ form_errors(form) }}
+            {{ form_rest(form) }}
+            <twig:Button type="submit">Add comment</twig:Button>
+        {{ form_end(form) }}
+    </article>
+{% endblock %}

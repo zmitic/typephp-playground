@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Repository;
+
+use App\Entity\Category;
+use Doctrine\ORM\QueryBuilder;
+use Doctrine\Persistence\ManagerRegistry;
+use App\RepositoryCriteria\CategoryCriteria;
+use Symfony\Component\DependencyInjection\Attribute\Lazy;
+
+#[Lazy]
+final class CategoryRepository extends AbstractRepository<Category, CategoryCriteria>
+{
+    public function __construct(ManagerRegistry $registry)
+    {
+        parent::__construct($registry, Category::class);
+    }
+
+    #[\Override]
+    protected function populateQueryBuilder(CategoryCriteria $criteria, QueryBuilder<Category> $qb): void
+    {
+        $this->sortBy($criteria, $qb);
+    }
+
+    private function sortBy(CategoryCriteria $criteria, QueryBuilder<Category> $qb): void
+    {
+        if (null === $sortBy = $criteria->sortBy) {
+            return;
+        }
+        match ($sortBy) {
+            'name:asc' => $qb->addOrderBy('o.name', 'ASC'),
+        };
+    }
+}

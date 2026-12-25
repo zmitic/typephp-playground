@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Entity;
+
+use Stringable;
+use DateTimeImmutable;
+use App\Util\String\StringUtil;
+use Symfony\Component\Uid\Uuid;
+use Symfony\Component\Clock\DatePoint;
+use Symfony\Component\String\Slugger\AsciiSlugger;
+
+/**
+ * @see ../../config/doctrine/Post.orm.xml
+ */
+final class Post implements Stringable
+{
+    use IdTrait;
+
+    public function __construct(
+        public non-empty-string $title,
+        public non-empty-string $content,
+        public Category $category,
+        public private(set) PostStatusEnum $status = PostStatusEnum::DRAFT,
+        public private(set) DateTimeImmutable|null $publishedAt = null,
+    ) {
+        $this->id = Uuid::v7();
+    }
+
+    #[\Override]
+    public function __toString(): non-empty-string
+    {
+        return $this->title;
+    }
+
+    public function getSlug(): non-empty-string
+    {
+        $slug = new AsciiSlugger()->slug($this->title)->lower()->toString();
+
+        return StringUtil::toNonEmptyStringOrNull($slug) ?? 'post';
+    }
+
+    public function changeStatus(PostStatusEnum $status): void
+    {
+        $this->status = $status;
+        $this->publishedAt = match ($status) {
+            PostStatusEnum::DRAFT => null,
+            PostStatusEnum::PUBLISHED => $this->publishedAt ?? new DatePoint(),
+        };
+    }
+
+    public function publishAt(DateTimeImmutable $publishedAt): void
+    {
+        $this->status = PostStatusEnum::PUBLISHED;
+        $this->publishedAt = $publishedAt;
+    }
+
+    public function isVisible(): bool
+    {
+        return null !== $this->publishedAt && $this->publishedAt <= new DatePoint();
+    }
+}
