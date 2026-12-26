@@ -65,6 +65,7 @@ return [
         'out_dir' => 'dist',
         'fmt' => [
             'not_operator_space' => false,
+            'sort_imports' => 'length',
         ],
         'hooks' => [
             'after_build' => [

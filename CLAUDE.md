@@ -38,7 +38,7 @@ It needs a login: `admin` / `admin`, an in-memory user in `config/packages/secur
 - `declare(strict_types=1);` in `.php` files only: TypePHP adds it to `.tphp`, but `.tphp` still needs `<?php`.
 - Classes are `final`, stateless services `final readonly`. `#[\Override]` on overridden methods.
 - A class with `__toString()` implements `Stringable`. Example: `src/Entity/Post.tphp`.
-- Imports ordered by line length, shortest first; `use function` last.
+- Imports ordered by line length, shortest first; `use function` last, after a blank line. In `.tphp` files `tphp fmt` does this.
 - No `elseif`, no nested ternaries, no single-letter names, no loose `==`.
 - Counters are `$nrOfThings`. Use `count($x) === 0`, never compare to `[]`.
 - Don't nest method calls as arguments; assign the result to a variable first.

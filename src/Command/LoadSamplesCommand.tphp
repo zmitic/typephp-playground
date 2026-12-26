@@ -10,6 +10,7 @@ use Symfony\Component\Clock\DatePoint;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Console\Attribute\AsCommand;
+
 use function sprintf;
 
 #[AsCommand(name: 'app:load-samples', description: 'Fills an empty blog with sample categories and posts')]

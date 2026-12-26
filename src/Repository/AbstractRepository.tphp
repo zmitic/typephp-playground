@@ -19,6 +19,7 @@ use Symfony\Component\DependencyInjection\Attribute\Lazy;
 use Rekalogika\Rekapager\Doctrine\ORM\QueryBuilderAdapter;
 use Rekalogika\Rekapager\Bundle\Contracts\PagerFactoryInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+
 use function count;
 use function sprintf;
 

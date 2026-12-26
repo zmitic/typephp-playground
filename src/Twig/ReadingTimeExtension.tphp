@@ -4,6 +4,7 @@ namespace App\Twig;
 
 use Webmozart\Assert\Assert;
 use Twig\Attribute\AsTwigFilter;
+
 use function max;
 use function ceil;
 use function count;
