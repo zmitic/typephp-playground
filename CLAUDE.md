@@ -14,8 +14,8 @@ It needs a login: `admin` / `admin`, an in-memory user in `config/packages/secur
 - `make start` runs everything in Docker instead, on https://localhost:8443. `var/` is not shared with the host, so Tailwind
   must then be built with `make sf c=tailwind:build`.
 - Checks: `symfony console lint:container`, `lint:twig templates`, `lint:yaml config`, `doctrine:schema:validate`.
-- `make psalm` compiles `src/` to `var/psalm` and runs Psalm on that, because Psalm can't read `.tphp`. Never run `vendor/bin/psalm`
-  directly. Some errors are false, so don't change code only to silence Psalm. Never run PHPStan or `tphp check`.
+- `make psalm` runs Psalm through `tphp check`, because Psalm can't read `.tphp`. Never run `vendor/bin/psalm` directly.
+  Some errors are false, so don't change code only to silence Psalm. Never run PHPStan.
 - `bin/build` compiles `src/` to readable PHP in `dist/` (ignored by git), so production runs without TypePHP. On a deploy, run it
   before `composer install --no-dev`: `typephp/lang` is a dev package. Development doesn't use `dist/`. Never edit files in it.
 - There are no tests. After a change, run the checks and open the affected page.

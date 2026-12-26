@@ -19,11 +19,11 @@
     reportMissingIterableValueType="true"
 >
     <projectFiles>
-        <!-- compiled from src/ by bin/psalm, because Psalm can't read .tphp -->
-        <directory name="var/psalm/src"/>
+        <!-- run it with `tphp check`, because Psalm can't read .tphp -->
+        <directory name="src"/>
         <ignoreFiles>
             <directory name="vendor"/>
-            <directory name="var/psalm/src/Migrations"/>
+            <directory name="src/Migrations"/>
         </ignoreFiles>
     </projectFiles>
 
@@ -39,7 +39,7 @@
         <file name="stubs/Symfony/Component/Uid/AbstractUid.stubphp"/>
     </stubs>
 
-    <!-- Code that is used, but in a way Psalm can't see. Paths are those of the compiled copy.
+    <!-- Code that is used, but in a way Psalm can't see.
 
          @todo psalm/plugin-symfony 5.19 crashes on the container file of Symfony 8.2. Once a newer version can read it, add this to its
          <pluginClass> below and try to remove the rules marked "until containerXml":
@@ -48,12 +48,15 @@
         <UnusedClass>
             <errorLevel type="suppress">
                 <!-- started by Symfony, until containerXml -->
-                <directory name="var/psalm/src/Command"/>
-                <directory name="var/psalm/src/ValueResolver"/>
-                <!-- started by public/index.php and bin/console -->
-                <file name="var/psalm/src/Kernel.php"/>
+                <directory name="src/Command"/>
+                <directory name="src/ValueResolver"/>
                 <!-- listed in config/packages/doctrine.yaml -->
-                <directory name="var/psalm/src/DQL"/>
+                <directory name="src/DQL"/>
+            </errorLevel>
+            <!-- in its own block, so Psalm reports when it's no longer needed -->
+            <errorLevel type="suppress">
+                <!-- used by the /admin route; `tphp check` doesn't copy the routes file, so Psalm can't see it -->
+                <file name="src/Controller/Admin/DashboardController.tphp"/>
             </errorLevel>
         </UnusedClass>
 
@@ -69,14 +72,14 @@
         <!-- read from Twig -->
         <PossiblyUnusedProperty>
             <errorLevel type="suppress">
-                <directory name="var/psalm/src/DTO"/>
+                <directory name="src/DTO"/>
             </errorLevel>
         </PossiblyUnusedProperty>
 
         <!-- read by Doctrine -->
         <UnusedProperty>
             <errorLevel type="suppress">
-                <directory name="var/psalm/src/Entity"/>
+                <directory name="src/Entity"/>
             </errorLevel>
         </UnusedProperty>
     </issueHandlers>

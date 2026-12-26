@@ -45,7 +45,7 @@ These are the workarounds this project uses to make TypePHP, Symfony and Psalm w
 
 - **Services:** Symfony only discovers services in `.php` files, so [`typephp/lang-symfony-bundle`](https://github.com/typephp-php/typephp-lang-symfony-bundle) registers the
   `.tphp` ones.
-- **Psalm:** it can't read `.tphp`, so [`bin/psalm`](bin/psalm) compiles `src/` first and prints errors with the original file and line.
+- **Psalm:** it can't read `.tphp`, so `make psalm` runs it through `tphp check`, which compiles `src/` first and prints errors with the original file and line.
 - **Kernel and migrations:** they stay `.php`, because Symfony and Doctrine only load them as such.
 - **Editor:** [`patches/typephp-lang-twig-templates.patch`](patches/typephp-lang-twig-templates.patch) makes Ctrl+click work on Twig template names and `@see` paths.
 - **Production:** [`bin/build`](bin/build) compiles `src/` to readable PHP in `dist/`, so production runs without TypePHP.

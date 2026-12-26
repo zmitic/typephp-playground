@@ -35,8 +35,8 @@ logs: ## Show live logs
 sh: ## Connect to the FrankenPHP container
 	@$(PHP_CONT) sh
 
-psalm: ## Compile src/ to plain PHP and run psalm on it, on the host
-	@./bin/psalm
+psalm: ## Run psalm on src/, on the host
+	@vendor/bin/tphp check --tool=psalm -- --shepherd
 
 bash: ## Connect to the FrankenPHP container via bash so up and down arrows go to previous commands
 	@$(PHP_CONT) bash
