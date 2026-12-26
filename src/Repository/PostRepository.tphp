@@ -10,10 +10,8 @@ use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Clock\DatePoint;
 use App\RepositoryCriteria\PostCriteria;
 use Doctrine\Persistence\ManagerRegistry;
-use Symfony\Component\DependencyInjection\Attribute\Lazy;
 use function is_string;
 
-#[Lazy]
 final class PostRepository extends AbstractRepository<Post, PostCriteria>
 {
     public function __construct(ManagerRegistry $registry)

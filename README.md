@@ -44,7 +44,7 @@ final class PostRepository extends AbstractRepository<Post, PostCriteria>
 These are the workarounds this project uses to make TypePHP, Symfony and Psalm work together:
 
 - **Services:** Symfony only discovers services in `.php` files, so [`typephp/lang-symfony-bundle`](https://github.com/typephp-php/typephp-lang-symfony-bundle) registers the
-  `.tphp` ones. It ignores attributes on abstract classes ([issue](https://github.com/typephp-php/typephp-lang-symfony-bundle/issues/1)), so `#[Lazy]` is on each repository and not on `AbstractRepository`.
+  `.tphp` ones.
 - **Psalm:** it can't read `.tphp`, so [`bin/psalm`](bin/psalm) compiles `src/` first and prints errors with the original file and line.
 - **Kernel and migrations:** they stay `.php`, because Symfony and Doctrine only load them as such.
 - **Editor:** [`patches/typephp-lang-twig-templates.patch`](patches/typephp-lang-twig-templates.patch) makes Ctrl+click work on Twig template names and `@see` paths.

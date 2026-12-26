@@ -15,12 +15,14 @@ use Symfony\Contracts\Service\Attribute\Required;
 use Rekalogika\Rekapager\Contracts\PagerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use App\RepositoryCriteria\RepositoryCriteriaInterface;
+use Symfony\Component\DependencyInjection\Attribute\Lazy;
 use Rekalogika\Rekapager\Doctrine\ORM\QueryBuilderAdapter;
 use Rekalogika\Rekapager\Bundle\Contracts\PagerFactoryInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use function count;
 use function sprintf;
 
+#[Lazy]
 abstract class AbstractRepository<T of object, F of RepositoryCriteriaInterface> extends ServiceEntityRepository<T>
 {
     #[Required]

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4f861387348b8a62fa89ccdfdd375252",
+    "content-hash": "d27cd5b49c662415a5a7487cd0c7f948",
     "packages": [
         {
             "name": "composer/semver",
@@ -8870,16 +8870,16 @@
         },
         {
             "name": "typephp/lang-symfony-bundle",
-            "version": "v1.0.0",
+            "version": "v1.0.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/typephp-php/typephp-lang-symfony-bundle.git",
-                "reference": "e58f885be44759ac5b99455e71fbba9d621e99a7"
+                "reference": "13f2e682852ccda44237230d38ec181dc67c0887"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/typephp-php/typephp-lang-symfony-bundle/zipball/e58f885be44759ac5b99455e71fbba9d621e99a7",
-                "reference": "e58f885be44759ac5b99455e71fbba9d621e99a7",
+                "url": "https://api.github.com/repos/typephp-php/typephp-lang-symfony-bundle/zipball/13f2e682852ccda44237230d38ec181dc67c0887",
+                "reference": "13f2e682852ccda44237230d38ec181dc67c0887",
                 "shasum": ""
             },
             "require": {
@@ -8913,7 +8913,7 @@
             "description": "Zero-config Symfony integration for TypePHP (.tphp) controllers, services, Doctrine entities, and AOT dist builds",
             "support": {
                 "issues": "https://github.com/typephp-php/typephp-lang-symfony-bundle/issues",
-                "source": "https://github.com/typephp-php/typephp-lang-symfony-bundle/tree/v1.0.0"
+                "source": "https://github.com/typephp-php/typephp-lang-symfony-bundle/tree/v1.0.1"
             },
             "funding": [
                 {
@@ -8921,7 +8921,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-23T14:58:56+00:00"
+            "time": "2026-12-26T07:50:28+00:00"
         },
         {
             "name": "webmozart/assert",
@@ -11965,29 +11965,32 @@
         },
         {
             "name": "typephp/lang",
-            "version": "v0.2.0",
+            "version": "v0.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/typephp-php/lang.git",
-                "reference": "c96f1f3475384a90c42a643b1ac68c8617a6d90c"
+                "reference": "f007de3e7f7540f2bb78b94a5354d3776e0ee495"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/typephp-php/lang/zipball/c96f1f3475384a90c42a643b1ac68c8617a6d90c",
-                "reference": "c96f1f3475384a90c42a643b1ac68c8617a6d90c",
+                "url": "https://api.github.com/repos/typephp-php/lang/zipball/f007de3e7f7540f2bb78b94a5354d3776e0ee495",
+                "reference": "f007de3e7f7540f2bb78b94a5354d3776e0ee495",
                 "shasum": ""
             },
             "require": {
+                "ext-tokenizer": "*",
                 "php": "^8.3",
                 "typephp/typephp": "^0.16.2"
             },
             "require-dev": {
                 "laravel/pint": "^1.0",
                 "pestphp/pest": "^4.0|^5.0",
-                "phpstan/phpstan": "^2.0"
+                "phpstan/phpstan": "^2.0",
+                "vimeo/psalm": "^6.0|^7.0"
             },
             "suggest": {
-                "phpstan/phpstan": "Required for `tphp check` static analysis across .tphp and .php files (erased static-only, hybrid, or dual runtime + static enforcement)."
+                "phpstan/phpstan": "Static analysis backend for `tphp check --tool=phpstan` (or auto-detected via phpstan.neon).",
+                "vimeo/psalm": "Static analysis backend for `tphp check --tool=psalm` (or auto-detected via psalm.xml)."
             },
             "bin": [
                 "bin/tphp"
@@ -12008,7 +12011,7 @@
             "description": "Typed PHP (.tphp) transpiler with runtime-first reified generics and enforce typing powered by TypePHP",
             "support": {
                 "issues": "https://github.com/typephp-php/lang/issues",
-                "source": "https://github.com/typephp-php/lang/tree/v0.2.0"
+                "source": "https://github.com/typephp-php/lang/tree/v0.3.0"
             },
             "funding": [
                 {
@@ -12016,7 +12019,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-25T06:59:48+00:00"
+            "time": "2026-12-26T12:14:22+00:00"
         },
         {
             "name": "typephp/typephp",

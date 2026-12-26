@@ -10,10 +10,8 @@ use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Clock\DatePoint;
 use Doctrine\Persistence\ManagerRegistry;
 use App\RepositoryCriteria\CommentCriteria;
-use Symfony\Component\DependencyInjection\Attribute\Lazy;
 use function is_string;
 
-#[Lazy]
 final class CommentRepository extends AbstractRepository<Comment, CommentCriteria>
 {
     public function __construct(ManagerRegistry $registry)

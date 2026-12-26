@@ -46,7 +46,7 @@
         "twig/extra-bundle": "^3.32",
         "twig/html-extra": "^3.32",
         "twig/string-extra": "^3.24",
-        "typephp/lang-symfony-bundle": "^1.0",
+        "typephp/lang-symfony-bundle": "^1.0.1",
         "webmozart/assert": "^2.6"
     },
     "config": {
@@ -119,7 +119,7 @@
         "symfony/maker-bundle": "^1.68",
         "symfony/ux-toolkit": "^3.9",
         "symfony/web-profiler-bundle": "8.2.*",
-        "typephp/lang": "^0.2.0",
+        "typephp/lang": "^0.3.0",
         "vimeo/psalm": "^7.49"
     },
     "repositories": [

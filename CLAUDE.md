@@ -26,9 +26,8 @@ It needs a login: `admin` / `admin`, an in-memory user in `config/packages/secur
   `list<Post>`, `array{minutes: positive-int}`. Don't repeat them in a docblock.
 - Runtime type checks are off (`'enabled' => false` in `typephp.php`), so a wrong type doesn't throw. Run `make psalm` to catch it.
 - Don't put types on local variables: Psalm ignores them (`disableVarParsing` in `psalm.xml`). For a `mixed` value use `Assert` or a cast.
-- Symfony doesn't discover `.tphp` services, so `typephp/lang-symfony-bundle` registers them. It ignores attributes on abstract
-  classes: put `#[Lazy]` on each repository. Use `config/services.yaml` only for
-  arguments Symfony can't guess and interface aliases.
+- Symfony doesn't discover `.tphp` services, so `typephp/lang-symfony-bundle` registers them. `#[Lazy]` on `AbstractRepository`
+  covers every repository. Use `config/services.yaml` only for arguments Symfony can't guess and interface aliases.
 - After editing `.tphp`, run `vendor/bin/tphp fmt src` (Ctrl+Alt+L in PhpStorm does the same). It writes `fn(`, `(string) $x`, `!$x`
   and `{}` for an empty body. Its options are under `lang.fmt` in `typephp.php`.
 - `typephp.php` holds the settings. `TYPEPHP_DISABLE=1` only works as a real environment variable, not in `.env`.

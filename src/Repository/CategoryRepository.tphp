@@ -6,9 +6,7 @@ use App\Entity\Category;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use App\RepositoryCriteria\CategoryCriteria;
-use Symfony\Component\DependencyInjection\Attribute\Lazy;
 
-#[Lazy]
 final class CategoryRepository extends AbstractRepository<Category, CategoryCriteria>
 {
     public function __construct(ManagerRegistry $registry)
